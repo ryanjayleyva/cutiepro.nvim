@@ -37,7 +37,10 @@ T['highlights match the snapshot'] = function()
 			'tests/snapshot.lua',
 		}, { text = true })
 		:wait()
-	eq(res.code, 0, res.stderr)
+	-- equality takes no message argument, so raise the snapshot diff directly
+	if res.code ~= 0 then
+		error(res.stderr, 0)
+	end
 end
 
 return T
