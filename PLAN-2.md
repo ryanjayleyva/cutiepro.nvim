@@ -223,11 +223,10 @@ Decided:
   Note the removal in `CHANGELOG.md` under Changed. Revisit only if someone
   reports a break.
 
-Still open (defaults apply unless you say otherwise):
-
-1. **Test runner.** Default mini.test. It needs git and network on first run
-   and is unverified on v0.10.0.
-2. **Min Neovim.** Default 0.10, matching the README and CI.
+- **Test runner:** mini.test. It needs git and network on first run and is
+  unverified on v0.10.0 locally (only Neovim 0.13 is installed), so CI is the
+  first check there.
+- **Min Neovim:** 0.10, matching the README and CI.
 
 ## Non-goals
 
