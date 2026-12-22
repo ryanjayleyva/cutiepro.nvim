@@ -2,12 +2,12 @@
 --
 -- Terminal.app stores each color as an archived NSColor. The archive holds the
 -- color in sRGB and the sRGB color profile that the color is measured in, so
--- the profile is read from scripts/extras/srgb.icc, the same one AppKit
+-- the profile is read from lua/cutiepro/extra/srgb.icc, the same one AppKit
 -- writes. The archives use the XML property list format, which AppKit reads
 -- the same as the binary one.
-local shared = require('extras.shared')
-local palette = shared.palette
-local theme = shared.theme
+local util = require('cutiepro.extra.util')
+local palette = util.palette
+local theme = util.theme
 
 -- The names Terminal.app gives the 8 normal and the 8 bright terminal colors
 local ansi_names =
@@ -21,9 +21,9 @@ local profile_colors = {
 	SelectionColor = theme.selection_background,
 }
 for index, name in ipairs(ansi_names) do
-	profile_colors['ANSI' .. name .. 'Color'] = shared.terminal_colors[index]
+	profile_colors['ANSI' .. name .. 'Color'] = util.terminal_colors[index]
 	profile_colors['ANSIBright' .. name .. 'Color'] =
-		shared.terminal_colors[index + 8]
+		util.terminal_colors[index + 8]
 end
 
 -- Each row is one channel of Apple's Generic RGB, as a mix of the linear sRGB
@@ -38,7 +38,7 @@ local generic_rgb_gamma = 1.8
 
 -- The sRGB profile, shared by every color in the file
 local srgb_profile =
-	assert(shared.read_file(shared.repo_root .. '/scripts/extras/srgb.icc'))
+	assert(util.read_file(util.repo_root .. '/lua/cutiepro/extra/srgb.icc'))
 
 -- An ICC profile starts with its own length, so a profile that something has
 -- added to or cut short is caught here and does not end up in every color
@@ -208,7 +208,7 @@ local function build_profile()
 	end
 
 	vim.list_extend(lines, { '</dict>', '</plist>' })
-	return shared.join_lines(lines)
+	return util.join_lines(lines)
 end
 
 return {

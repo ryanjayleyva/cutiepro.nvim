@@ -1,5 +1,5 @@
 -- WezTerm: a Lua module for config.colors
-local shared = require('extras.shared')
+local shared = require('cutiepro.extra.util')
 local palette = shared.palette
 local theme = shared.theme
 
