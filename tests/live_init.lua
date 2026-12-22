@@ -3,7 +3,7 @@
 -- lua/cutiepro/*.lua and re-run :colorscheme cutiepro to see changes
 --
 -- Usage:
---   nvim -u test/minimal_init.lua lua/cutiepro/init.lua
+--   nvim -u tests/live_init.lua lua/cutiepro/init.lua
 --
 -- Use your real configuration for the full experience with Treesitter,
 -- Telescope, and other plugins, see the README
