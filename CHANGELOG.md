@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.1.0] - 2026-12-22
+
 The code was restructured into a layered colorscheme layout. Every highlight
 and every generated extra keeps its color.
 
@@ -34,3 +36,4 @@ and every generated extra keeps its color.
 - `scripts/` and the palette swatches.
 
 [Unreleased]: https://github.com/ryanjayleyva/cutiepro.nvim/compare/v0.1.0...HEAD
+[0.1.0]: https://github.com/ryanjayleyva/cutiepro.nvim/releases/tag/v0.1.0
