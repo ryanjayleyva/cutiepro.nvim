@@ -3,8 +3,8 @@ local M = {}
 
 function M.get(palette)
 	local status_groups = {
-		{ 'dbui_connection_ok', { fg = palette.sour_apple } },
-		{ 'dbui_connection_error', { fg = palette.strawberry } },
+		dbui_connection_ok = { fg = palette.sour_apple },
+		dbui_connection_error = { fg = palette.strawberry },
 	}
 
 	-- The plugin sets these two with fixed colors each time its buffer opens,
@@ -16,8 +16,8 @@ function M.get(palette)
 		pattern = 'dbui',
 		callback = function()
 			vim.schedule(function()
-				for _, status_group in ipairs(status_groups) do
-					vim.api.nvim_set_hl(0, status_group[1], status_group[2])
+				for name, attrs in pairs(status_groups) do
+					vim.api.nvim_set_hl(0, name, attrs)
 				end
 			end)
 		end,
