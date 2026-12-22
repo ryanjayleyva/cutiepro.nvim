@@ -58,11 +58,10 @@ local ok, err = pcall(function()
 
 	-- 2c. Every group the theme defines keeps at least one attribute,
 	-- which catches references to missing or misspelled palette keys
-	for _, module_name in ipairs({ 'highlights', 'syntax', 'plugins' }) do
-		local module = require('cutiepro.' .. module_name)
-		for _, group in ipairs(module.get(palette, { transparent = false })) do
-			eq(next(group[2]) ~= nil, true, group[1] .. ' has attributes')
-		end
+	for name, definition in
+		pairs(require('cutiepro.groups').get(palette, { transparent = false }))
+	do
+		eq(next(definition) ~= nil, true, name .. ' has attributes')
 	end
 
 	-- 2d. Every terminal color has a name, which the generators rely on

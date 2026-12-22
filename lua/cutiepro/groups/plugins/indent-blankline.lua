@@ -3,8 +3,8 @@ local M = {}
 
 function M.get(palette)
 	return {
-		{ 'IblIndent', { fg = palette.border } },
-		{ 'IblScope', { fg = palette.foreground_muted } },
+		IblIndent = { fg = palette.border },
+		IblScope = { fg = palette.foreground_muted },
 	}
 end
 

@@ -137,7 +137,7 @@ local function build_command_line_highlighting()
 		'# CutiePro command-line highlighting for zsh. No plugins required.',
 		'# Paste this block into ~/.zshrc, then run: source ~/.zshrc',
 		'# ' .. shared.generated_note,
-		'# Colors follow the Treesitter bash captures in lua/cutiepro/syntax.lua',
+		'# Colors follow the Treesitter bash captures in lua/cutiepro/groups/syntax.lua',
 		'',
 		terminal_setup,
 		build_highlight_table(),
