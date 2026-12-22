@@ -1,6 +1,6 @@
 -- zsh: command-line highlighting, and colors for zsh-syntax-highlighting
-local shared = require('extras.shared')
-local palette = shared.palette
+local util = require('cutiepro.extra.util')
+local palette = util.palette
 
 -- The parts of cutiepro.zsh that do not come from the palette
 local terminal_setup = [==[
@@ -136,7 +136,7 @@ local function build_command_line_highlighting()
 	return table.concat({
 		'# CutiePro command-line highlighting for zsh. No plugins required.',
 		'# Paste this block into ~/.zshrc, then run: source ~/.zshrc',
-		'# ' .. shared.generated_note,
+		'# ' .. util.generated_note,
 		'# Colors follow the Treesitter bash captures in lua/cutiepro/groups/syntax.lua',
 		'',
 		terminal_setup,
@@ -219,7 +219,7 @@ local function build_syntax_highlighting()
 		'# Use this INSTEAD of cutiepro.zsh when you load those plugins, since they',
 		'# paint with ANSI color names that the terminal maps to its own palette',
 		'# Source this file after the plugins in ~/.zshrc, then run: source ~/.zshrc',
-		'# ' .. shared.generated_note,
+		'# ' .. util.generated_note,
 		'',
 		'# Approximate colors only when 24-bit is unavailable',
 		'[[ $COLORTERM == (truecolor|24bit) ]] || zmodload zsh/nearcolor 2>/dev/null',
@@ -251,7 +251,7 @@ local function build_syntax_highlighting()
 	end
 
 	table.insert(lines, ')')
-	return shared.join_lines(lines)
+	return util.join_lines(lines)
 end
 
 return {

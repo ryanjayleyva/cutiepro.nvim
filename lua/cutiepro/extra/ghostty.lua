@@ -1,5 +1,5 @@
 -- Ghostty: one theme file
-local shared = require('extras.shared')
+local shared = require('cutiepro.extra.util')
 local theme = shared.theme
 
 local function build_theme()

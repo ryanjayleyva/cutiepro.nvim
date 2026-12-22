@@ -109,15 +109,11 @@ require("lualine").setup({
 
 ## Terminal themes
 
-The files in `extras` are generated from `lua/cutiepro/palette.lua`, so edit the palette and never the generated files. See [Contributing](#contributing).
+The files in `extras` are generated from `lua/cutiepro/palette.lua` by `make extras`, so edit the palette and never the generated files. See [Contributing](#contributing).
 
 ### macOS Terminal.app
 
-A ready-made profile lives at `extras/terminal/CutiePro.terminal`. Double-click it to import it into Terminal → Settings → Profiles. Regenerate it after palette changes with:
-
-```sh
-nvim -l scripts/build-extras.lua
-```
+A ready-made profile lives at `extras/terminal/CutiePro.terminal`. Double-click it to import it into Terminal → Settings → Profiles. Regenerate it after palette changes with `make extras`.
 
 Terminal.app only supports 24-bit color on recent macOS releases. On older versions, only the 16 ANSI colors in the profile are exact.
 
@@ -170,7 +166,7 @@ Plugin highlight groups can vary between plugin versions and configurations. If 
 Clone the repository and open Neovim with the included development configuration:
 
 ```sh
-nvim -u test/minimal_init.lua lua/cutiepro/init.lua
+nvim -u tests/minimal_init.lua lua/cutiepro/init.lua
 ```
 
 After editing the theme files, reapply it inside Neovim:
@@ -179,10 +175,11 @@ After editing the theme files, reapply it inside Neovim:
 :colorscheme cutiepro
 ```
 
-Run the smoke tests:
+Run the tests and the linters:
 
 ```sh
-nvim --headless -u test/minimal_init.lua +"luafile test/smoke.lua"
+make test
+make lint
 ```
 
 The test suite verifies palette values and names, attribute integrity, repeated and transparent application, switching colorschemes, the plugin highlight groups, and the Lualine theme. It runs headless with no plugins installed, so it confirms that the theme defines the right highlight groups rather than exercising each plugin itself.
@@ -190,22 +187,23 @@ The test suite verifies palette values and names, attribute integrity, repeated 
 ## Project structure
 
 ```
-assets/                         # README preview image and palette swatches
-colors/cutiepro.lua             # :colorscheme entrypoint
-lua/cutiepro/init.lua           # setup and highlight application
-lua/cutiepro/palette.lua        # color definitions
-lua/cutiepro/highlights.lua     # editor UI, LSP, diagnostics, diff
-lua/cutiepro/syntax.lua         # syntax, Treesitter, markup
-lua/cutiepro/plugins.lua        # loads the plugin integrations
-lua/cutiepro/plugins/           # one module per plugin
-lua/lualine/themes/cutiepro.lua # Lualine theme
-extras/wezterm/                 # WezTerm color scheme
-extras/ghostty/                 # Ghostty theme
-extras/rex/                     # Rex theme, a copy of the Ghostty one
-extras/terminal/                # macOS Terminal.app profile
-extras/zsh/                     # zsh command-line highlighting (standalone and zsh-syntax-highlighting)
-scripts/                        # generator for the extras and the palette tables
-test/                           # development configuration and tests
+assets/                           # README preview image
+colors/cutiepro.lua               # :colorscheme entrypoint
+lua/cutiepro/init.lua             # setup and highlight application
+lua/cutiepro/config.lua           # defaults, types and validation
+lua/cutiepro/palette.lua          # color definitions
+lua/cutiepro/theme.lua            # palette and config to highlight groups
+lua/cutiepro/health.lua           # :checkhealth cutiepro
+lua/cutiepro/groups/init.lua      # merges the group modules
+lua/cutiepro/groups/editor.lua    # editor UI, LSP, diagnostics, diff
+lua/cutiepro/groups/syntax.lua    # syntax, Treesitter, markup
+lua/cutiepro/groups/plugins/      # one module per plugin
+lua/cutiepro/extra/               # generators for the extras
+lua/lualine/themes/cutiepro.lua   # Lualine theme
+extras/                           # generated terminal themes
+doc/cutiepro.txt                  # :help cutiepro
+tests/                            # mini.test specs and the highlight snapshot
+Makefile                          # test, lint, extras, extras-check
 ```
 
 ## Palette
@@ -216,51 +214,48 @@ are the ones the terminal does not need.
 ### Base colors (ANSI 0-15)
 
 These also set the `:terminal` colors inside Neovim. The tables below are
-generated from `lua/cutiepro/palette.lua` by `scripts/build-extras.lua`.
+hand-maintained copies of `lua/cutiepro/palette.lua` and are checked by the tests.
 
-<!-- palette:start -->
-
-| Index | Name              | Color                                            | Hex       |
-| ----- | ----------------- | ------------------------------------------------ | --------- |
-| 0     | black             | ![black](assets/swatches/000000.svg)             | `#000000` |
-| 1     | strawberry        | ![strawberry](assets/swatches/f56e7f.svg)        | `#f56e7f` |
-| 2     | sour_apple        | ![sour_apple](assets/swatches/bec975.svg)        | `#bec975` |
-| 3     | sand              | ![sand](assets/swatches/f58669.svg)              | `#f58669` |
-| 4     | blue              | ![blue](assets/swatches/42d9c5.svg)              | `#42d9c5` |
-| 5     | magenta           | ![magenta](assets/swatches/d286b7.svg)           | `#d286b7` |
-| 6     | cyan              | ![cyan](assets/swatches/37cb8a.svg)              | `#37cb8a` |
-| 7     | foreground_muted  | ![foreground_muted](assets/swatches/88847f.svg)  | `#88847f` |
-| 8     | border            | ![border](assets/swatches/2e2a27.svg)            | `#2e2a27` |
-| 9     | accent            | ![accent](assets/swatches/e5a1a3.svg)            | `#e5a1a3` |
-| 10    | honeycomb         | ![honeycomb](assets/swatches/e8d6a7.svg)         | `#e8d6a7` |
-| 11    | bright_yellow     | ![bright_yellow](assets/swatches/f3b061.svg)     | `#f3b061` |
-| 12    | bright_blue       | ![bright_blue](assets/swatches/80c5de.svg)       | `#80c5de` |
-| 13    | bright_magenta    | ![bright_magenta](assets/swatches/c3a6cb.svg)    | `#c3a6cb` |
-| 14    | bright_cyan       | ![bright_cyan](assets/swatches/9ed7a8.svg)       | `#9ed7a8` |
-| 15    | foreground_bright | ![foreground_bright](assets/swatches/d7c3ba.svg) | `#d7c3ba` |
+| Index | Name | Hex |
+| ----- | ---- | --- |
+| 0 | black | `#000000` |
+| 1 | strawberry | `#f56e7f` |
+| 2 | sour_apple | `#bec975` |
+| 3 | sand | `#f58669` |
+| 4 | blue | `#42d9c5` |
+| 5 | magenta | `#d286b7` |
+| 6 | cyan | `#37cb8a` |
+| 7 | foreground_muted | `#88847f` |
+| 8 | border | `#2e2a27` |
+| 9 | accent | `#e5a1a3` |
+| 10 | honeycomb | `#e8d6a7` |
+| 11 | bright_yellow | `#f3b061` |
+| 12 | bright_blue | `#80c5de` |
+| 13 | bright_magenta | `#c3a6cb` |
+| 14 | bright_cyan | `#9ed7a8` |
+| 15 | foreground_bright | `#d7c3ba` |
 
 ### Editor colors
 
-| Role                 | Color                                               | Hex       |
-| -------------------- | --------------------------------------------------- | --------- |
-| background           | ![background](assets/swatches/181818.svg)           | `#181818` |
-| background_selection | ![background_selection](assets/swatches/383838.svg) | `#383838` |
-| foreground           | ![foreground](assets/swatches/d5d0c9.svg)           | `#d5d0c9` |
-| foreground_bright    | ![foreground_bright](assets/swatches/d7c3ba.svg)    | `#d7c3ba` |
-| foreground_muted     | ![foreground_muted](assets/swatches/88847f.svg)     | `#88847f` |
-| border               | ![border](assets/swatches/2e2a27.svg)               | `#2e2a27` |
+| Role | Hex |
+| ---- | --- |
+| background | `#181818` |
+| background_selection | `#383838` |
+| foreground | `#d5d0c9` |
+| foreground_bright | `#d7c3ba` |
+| foreground_muted | `#88847f` |
+| border | `#2e2a27` |
 
-<!-- palette:end -->
 
 ## Contributing
 
-The extras and the palette tables above are generated from `lua/cutiepro/palette.lua`, so edit the palette and never the generated files. Then run this with Neovim 0.10 or newer:
+The files in `extras` are generated from `lua/cutiepro/palette.lua`, so edit the palette and never the generated files. Regenerate them with Neovim 0.10 or newer:
 
 ```sh
-nvim -l scripts/build-extras.lua
+make extras
 ```
 
-Add `--check` to list any generated file that is out of date without writing.
+Run `make extras-check` to list any generated file that is out of date without writing. The palette tables in this README are hand-maintained and tested against the palette, so update them when a color changes.
 
 ## Credits
 

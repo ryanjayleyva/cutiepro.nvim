@@ -24,7 +24,6 @@
 ---@field foreground_bright string
 ---@field foreground_muted string
 ---@field border string
----@field color_names table<string, string> maps each hex back to its name
 ---@field terminal_colors string[] the 16 ANSI colors, entry n is terminal color n - 1
 local M = {
 	black = '#000000',
@@ -76,14 +75,6 @@ local terminal_names = {
 M.terminal_colors = {}
 for index, name in ipairs(terminal_names) do
 	M.terminal_colors[index] = M[name]
-end
-
--- Maps each hex above back to its name, for docs and generators (removed in Phase 4)
-M.color_names = {}
-for name, hex in pairs(M) do
-	if type(hex) == 'string' then
-		M.color_names[hex] = name
-	end
 end
 
 return M
