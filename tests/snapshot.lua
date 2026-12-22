@@ -1,9 +1,8 @@
 -- Characterization test: `nvim -l tests/snapshot.lua [--update]`
 -- Dumps every highlight cutiepro defines (default and transparent config) and
 -- compares it with tests/snapshot/highlights.lua. Each variant runs in a fresh
--- child Neovim, so no state leaks between them. Only groups that differ from
--- Neovim's own pre-colorscheme defaults are recorded, which keeps the snapshot
--- stable across Neovim versions.
+-- child Neovim, so no state leaks between them. Only the groups cutiepro defines
+-- are recorded, because Neovim's own groups differ between versions.
 local root = vim.fs.dirname(vim.fs.dirname(vim.fn.fnamemodify(arg[0], ':p')))
 local snapshot_path = root .. '/tests/snapshot/highlights.lua'
 local variants = { 'default', 'transparent' }
@@ -11,16 +10,15 @@ local variants = { 'default', 'transparent' }
 -- Child mode: print one variant as JSON on stdout.
 if arg[1] == '--child' then
 	vim.opt.runtimepath:prepend(root)
-	local before = vim.api.nvim_get_hl(0, {})
 	if arg[2] == 'transparent' then
 		require('cutiepro').setup({ transparent = true })
 	end
 	vim.cmd.colorscheme('cutiepro')
 	local groups = {}
-	for name, def in pairs(vim.api.nvim_get_hl(0, {})) do
-		if not vim.deep_equal(def, before[name]) then
-			groups[name] = def
-		end
+	local _, defined =
+		require('cutiepro.theme').setup(require('cutiepro').options)
+	for name in pairs(defined) do
+		groups[name] = vim.api.nvim_get_hl(0, { name = name })
 	end
 	local terminal = {}
 	for i = 0, 15 do
