@@ -74,20 +74,32 @@ CutiePro works out of the box without calling `setup()`.
 ```lua
 require("cutiepro").setup({
   transparent = false,
+  on_colors = function(colors) end,
+  on_highlights = function(groups, colors) end,
 })
 ```
 
-| Option        | Type    | Default | Description                                                                     |
-| ------------- | ------- | ------- | ------------------------------------------------------------------------------- |
-| `transparent` | boolean | `false` | Clears the backgrounds of the editor, floating windows, and the gutter columns. |
+| Option          | Type     | Default | Description                                                                     |
+| --------------- | -------- | ------- | ------------------------------------------------------------------------------- |
+| `transparent`   | boolean  | `false` | Clears the backgrounds of the editor, floating windows, and the gutter columns. |
+| `on_colors`     | function | no-op   | Called with the palette table before the highlights are built. Edit it in place to retint. |
+| `on_highlights` | function | no-op   | Called with the highlight groups and the palette after all groups are built. Edit `groups` in place. |
 
-Enable transparency with:
+For example:
 
 ```lua
 require("cutiepro").setup({
   transparent = true,
+  on_colors = function(colors)
+    colors.accent = "#ff9ec4"
+  end,
+  on_highlights = function(groups, colors)
+    groups.Comment = { fg = colors.foreground_muted, italic = true }
+  end,
 })
 ```
+
+See `:help cutiepro` for the full reference.
 
 Then activate the colorscheme:
 

@@ -1,0 +1,203 @@
+*cutiepro.txt*  A warm dark colorscheme for Neovim
+
+==============================================================================
+CONTENTS                                                   *cutiepro-contents*
+
+  1. Introduction ........................................... |cutiepro|
+  2. Installation ........................................... |cutiepro-install|
+  3. Usage .................................................. |cutiepro-usage|
+  4. Options ................................................ |cutiepro-options|
+  5. Hooks .................................................. |cutiepro-hooks|
+  6. Palette ................................................ |cutiepro-palette|
+  7. Plugin groups .......................................... |cutiepro-groups|
+  8. Extras ................................................. |cutiepro-extras|
+  9. Health check ........................................... |cutiepro-health|
+
+==============================================================================
+1. INTRODUCTION                                                     *cutiepro*
+
+cutiepro.nvim is a dark colorscheme with a warm palette, ported from the
+CutiePro terminal theme. It sets 'termguicolors', sets 'background' to
+"dark", and defines editor, syntax and plugin highlight groups plus the 16
+terminal colors. Matching themes for other tools are listed in
+|cutiepro-extras|.
+
+Requires Neovim 0.10 or newer. On older versions |cutiepro-load| warns and
+does nothing.
+
+==============================================================================
+2. INSTALLATION                                             *cutiepro-install*
+
+lazy.nvim: >lua
+    {
+      'ryanjayleyva/cutiepro.nvim',
+      lazy = false,
+      priority = 1000,
+      opts = { transparent = false },
+      config = function(_, opts)
+        require('cutiepro').setup(opts)
+        vim.cmd.colorscheme('cutiepro')
+      end,
+    }
+<
+Any plugin manager works, as the colorscheme is found on the 'runtimepath'.
+Everything is loaded lazily: nothing is required until the colorscheme is
+applied.
+
+==============================================================================
+3. USAGE                                                       *cutiepro-usage*
+
+Apply the colorscheme: >vim
+    :colorscheme cutiepro
+<
+Options given to |cutiepro.setup()| are kept, so a bare `:colorscheme cutiepro`
+honors them. Calling `setup()` before the colorscheme is applied is optional.
+
+                                                           *cutiepro.setup()*
+require('cutiepro').setup([{options}])
+    Merge {options} into the current options and validate them (see
+    |cutiepro-options|). Invalid options raise an error. When cutiepro is
+    already the active colorscheme it is reloaded so the new options take
+    effect.
+
+                                                              *cutiepro-load*
+require('cutiepro').load()
+    Apply the colorscheme. This is what `:colorscheme cutiepro` calls. It
+    clears existing highlights, sets 'background' and 'termguicolors', sets
+    |g:colors_name| to "cutiepro", defines every highlight group and sets
+    `g:terminal_color_0` to `g:terminal_color_15`.
+
+==============================================================================
+4. OPTIONS                                                  *cutiepro-options*
+
+Defaults: >lua
+    require('cutiepro').setup({
+      transparent = false,
+      on_colors = function(colors) end,
+      on_highlights = function(groups, colors) end,
+    })
+<
+                                                       *cutiepro-transparent*
+transparent ~
+    Type: boolean, default `false`.
+    Use the terminal background instead of painting the editor background.
+    Normal, floating windows and the telescope groups use NONE. The
+    treesitter-context window stays opaque.
+
+                                                         *cutiepro-on_colors*
+on_colors ~
+    Type: function, default does nothing. See |cutiepro-hooks|.
+
+                                                     *cutiepro-on_highlights*
+on_highlights ~
+    Type: function, default does nothing. See |cutiepro-hooks|.
+
+==============================================================================
+5. HOOKS                                                      *cutiepro-hooks*
+
+Both hooks change their argument in place. Return values are ignored. Neither
+hook can alter the colors shipped with cutiepro: `on_colors` receives a copy.
+
+`on_colors` changes the Neovim highlight groups and the terminal colors only.
+Extras (|cutiepro-extras|) and any statusline theme are not affected.
+
+on_colors({colors})                                    *cutiepro-on_colors()*
+    Called first, before any group is built. Change fields of {colors} to
+    retint the palette. Every group derived from a field follows the change,
+    and so do the terminal colors. Example: >lua
+    require('cutiepro').setup({
+      on_colors = function(colors)
+        colors.background = '#101010'
+        colors.border = colors.background_selection
+      end,
+    })
+<
+on_highlights({groups}, {colors})                 *cutiepro-on_highlights()*
+    Called last, after every group is built. {groups} maps a group name to a
+    |nvim_set_hl()| definition table. Add, replace or delete entries.
+    {colors} has the values after `on_colors` ran. Example: >lua
+    require('cutiepro').setup({
+      on_highlights = function(groups, colors)
+        groups.Comment = { fg = colors.foreground_muted, italic = true }
+        groups.CursorLine = { bg = colors.background_selection }
+        groups.TelescopeBorder = { link = 'FloatBorder' }
+        groups.Todo = nil
+      end,
+    })
+<
+==============================================================================
+6. PALETTE                                                  *cutiepro-palette*
+
+The {colors} table passed to the hooks has these fields, all `#rrggbb`
+strings.
+
+Colors ~
+    black, accent, strawberry, sour_apple, sand, blue, magenta, cyan,
+    honeycomb, bright_yellow, bright_blue, bright_magenta, bright_cyan
+
+Editor roles ~
+    background            main editor background
+    background_selection  visual selection
+    foreground            main text
+    foreground_bright     bright text
+    foreground_muted      comments and inactive text
+    border                window borders, separators and popups
+
+terminal_colors ~
+    List of the 16 ANSI colors. Entry n becomes `g:terminal_color_{n-1}`.
+
+Prefer role fields over colors in hooks: a role such as `border` carries a
+meaning, a color only a hue. `terminal_colors` is built before `on_colors`
+runs, so changing a field does not change it. Set the entries you want.
+
+==============================================================================
+7. PLUGIN GROUPS                                             *cutiepro-groups*
+
+Highlight groups are defined for the editor (|highlight-groups|), Vim syntax,
+and Treesitter. Groups for these plugins are defined whether or not the
+plugin is installed:
+
+    gitsigns.nvim         nvim-cmp
+    telescope.nvim        indent-blankline.nvim
+    nvim-treesitter-context   nvim-dap
+    neotest               mason.nvim
+    kulala.nvim           vim-dadbod-ui
+
+To change a plugin group, use |cutiepro-on_highlights()|. Use `:Inspect` or
+`:hi {group}` to find the name of the group under the cursor.
+
+==============================================================================
+8. EXTRAS                                                    *cutiepro-extras*
+
+Matching themes for other tools are committed under `extras/` in the
+repository: ghostty, rex, Terminal.app, wezterm and zsh (syntax highlighting
+and the shell palette). Copy or source the file for your tool, see the README
+for per-tool steps.
+
+The files are generated from the palette and must not be edited by hand.
+Extras always use the default options, so `setup()` hooks never change them.
+To regenerate, from the repository root: >sh
+    make extras
+<
+Equivalent to: >sh
+    nvim --headless -u NONE --cmd 'set rtp^=.' \
+      -c "lua require('cutiepro.extra').build()" -c qa
+<
+To check that the committed files are current (exits with an error and lists
+the stale files if not): >sh
+    make extras-check
+<
+Contributors: after changing `lua/cutiepro/palette.lua` run `make extras`, and
+commit the result with the change.
+
+==============================================================================
+9. HEALTH CHECK                                              *cutiepro-health*
+
+>vim
+    :checkhealth cutiepro
+<
+Reports problems with the setup: a Neovim older than 0.10, 'termguicolors'
+off, and whether cutiepro is the active colorscheme.
+
+==============================================================================
+vim:tw=78:ts=8:ft=help:norl:
