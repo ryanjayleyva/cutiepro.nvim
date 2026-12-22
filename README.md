@@ -178,7 +178,7 @@ Plugin highlight groups can vary between plugin versions and configurations. If 
 Clone the repository and open Neovim with the included development configuration:
 
 ```sh
-nvim -u tests/minimal_init.lua lua/cutiepro/init.lua
+nvim -u tests/live_init.lua lua/cutiepro/init.lua
 ```
 
 After editing the theme files, reapply it inside Neovim:

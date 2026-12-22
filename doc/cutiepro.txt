@@ -98,13 +98,14 @@ on_highlights ~
 Both hooks change their argument in place. Return values are ignored. Neither
 hook can alter the colors shipped with cutiepro: `on_colors` receives a copy.
 
-`on_colors` changes the Neovim highlight groups and the terminal colors only.
+`on_colors` changes the Neovim highlight groups only. The `terminal_colors` list
+is built earlier, so edit its entries too to retint `:terminal`.
 Extras (|cutiepro-extras|) and any statusline theme are not affected.
 
 on_colors({colors})                                    *cutiepro-on_colors()*
     Called first, before any group is built. Change fields of {colors} to
-    retint the palette. Every group derived from a field follows the change,
-    and so do the terminal colors. Example: >lua
+    retint the palette. Every group derived from a field follows the change.
+    Terminal colors do not, see |cutiepro-palette|. Example: >lua
     require('cutiepro').setup({
       on_colors = function(colors)
         colors.background = '#101010'
