@@ -4,92 +4,86 @@
 -- - Background, foreground and selection are the theme's own
 -- - The names follow the Helix port (github.com/cutiepro/helix) where its
 --   hex matches, and the ANSI slot is noted where the name is not obvious
-local M = {}
+---@class cutiepro.Palette
+---@field black string
+---@field accent string
+---@field strawberry string
+---@field sour_apple string
+---@field sand string
+---@field blue string
+---@field magenta string
+---@field cyan string
+---@field honeycomb string
+---@field bright_yellow string
+---@field bright_blue string
+---@field bright_magenta string
+---@field bright_cyan string
+---@field background string
+---@field background_selection string
+---@field foreground string
+---@field foreground_bright string
+---@field foreground_muted string
+---@field border string
+---@field color_names table<string, string> maps each hex back to its name
+---@field terminal_colors string[] the 16 ANSI colors, entry n is terminal color n - 1
+local M = {
+	black = '#000000',
+	accent = '#e5a1a3',
+	strawberry = '#f56e7f',
+	sour_apple = '#bec975',
+	sand = '#f58669',
+	blue = '#42d9c5',
+	magenta = '#d286b7',
+	cyan = '#37cb8a',
+	honeycomb = '#e8d6a7',
 
-local black = '#000000'
-local accent = '#e5a1a3'
-local strawberry = '#f56e7f'
-local sour_apple = '#bec975'
-local sand = '#f58669'
-local blue = '#42d9c5'
-local magenta = '#d286b7'
-local cyan = '#37cb8a'
-local honeycomb = '#e8d6a7'
+	-- The remaining bright terminal colors
+	bright_yellow = '#f3b061',
+	bright_blue = '#80c5de',
+	bright_magenta = '#c3a6cb',
+	bright_cyan = '#9ed7a8',
 
--- The remaining bright terminal colors
-local bright_yellow = '#f3b061'
-local bright_blue = '#80c5de'
-local bright_magenta = '#c3a6cb'
-local bright_cyan = '#9ed7a8'
+	background = '#181818',
+	background_selection = '#383838',
 
-M.background = '#181818'
-M.background_selection = '#383838'
-
-M.foreground = '#d5d0c9'
-M.foreground_bright = '#d7c3ba'
-M.foreground_muted = '#88847f'
-M.border = '#2e2a27'
-
-M.accent = accent
-M.strawberry = strawberry
-M.sour_apple = sour_apple
-M.sand = sand
-M.blue = blue
-M.magenta = magenta
-M.cyan = cyan
-M.honeycomb = honeycomb
-M.bright_yellow = bright_yellow
-M.bright_blue = bright_blue
-M.bright_magenta = bright_magenta
-M.bright_cyan = bright_cyan
-
--- Maps each hex above back to its name, for docs and generators
-local named = {
-	black = black,
-	accent = accent,
-	strawberry = strawberry,
-	sour_apple = sour_apple,
-	sand = sand,
-	blue = blue,
-	magenta = magenta,
-	cyan = cyan,
-	honeycomb = honeycomb,
-	bright_yellow = bright_yellow,
-	bright_blue = bright_blue,
-	bright_magenta = bright_magenta,
-	bright_cyan = bright_cyan,
-	background = M.background,
-	background_selection = M.background_selection,
-	foreground = M.foreground,
-	foreground_bright = M.foreground_bright,
-	foreground_muted = M.foreground_muted,
-	border = M.border,
+	foreground = '#d5d0c9',
+	foreground_bright = '#d7c3ba',
+	foreground_muted = '#88847f',
+	border = '#2e2a27',
 }
 
-M.color_names = {}
-for name, hex in pairs(named) do
-	M.color_names[hex] = name
+-- The 16 terminal colors, in order. Lua lists start at 1, so entry n is
+-- terminal color n - 1
+local terminal_names = {
+	'black',
+	'strawberry',
+	'sour_apple',
+	'sand',
+	'blue',
+	'magenta',
+	'cyan',
+	'foreground_muted',
+	'border',
+	'accent',
+	'honeycomb',
+	'bright_yellow',
+	'bright_blue',
+	'bright_magenta',
+	'bright_cyan',
+	'foreground_bright',
+}
+
+M.terminal_colors = {}
+for index, name in ipairs(terminal_names) do
+	M.terminal_colors[index] = M[name]
 end
 
--- The 16 terminal colors, in order
--- Lua lists start at 1, so entry n is terminal color n - 1
-M.terminal_colors = {
-	black,
-	strawberry,
-	sour_apple,
-	sand,
-	blue,
-	magenta,
-	cyan,
-	M.foreground_muted,
-	M.border,
-	accent,
-	honeycomb,
-	bright_yellow,
-	bright_blue,
-	bright_magenta,
-	bright_cyan,
-	M.foreground_bright,
-}
+-- Maps each hex above back to its name, for docs and generators (removed in Phase 4)
+M.color_names = {}
+for name, hex in pairs(M) do
+	if type(hex) == 'string' then
+		M.color_names[hex] = name
+	end
+end
 
 return M
