@@ -1,27 +1,14 @@
 name: CI
+
 on:
   push:
     branches: [main]
   pull_request:
+
+permissions:
+  contents: read
+
 jobs:
-  smoke:
-    runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        # v0.10.0 verifies the declared supported floor. If it fails,
-        # drop it from the matrix and lower the README requirement.
-        neovim: [v0.10.0, stable, nightly]
-    steps:
-      - uses: actions/checkout@v4
-      - uses: rhysd/action-setup-vim@v1
-        with:
-          neovim: true
-          version: ${{ matrix.neovim }}
-      - name: Run smoke test
-        run: nvim --headless -u test/minimal_init.lua +"luafile test/smoke.lua"
-      - name: Check generated files
-        run: nvim -l scripts/build-extras.lua --check
   stylua:
     runs-on: ubuntu-latest
     steps:
@@ -30,4 +17,50 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           version: latest
-          args: --check .
+          args: --check lua tests
+
+  luals:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - name: Install lua-language-server
+        run: |
+          mkdir -p "$HOME/luals"
+          curl -sL "https://github.com/LuaLS/lua-language-server/releases/download/3.13.5/lua-language-server-3.13.5-linux-x64.tar.gz" | tar xz -C "$HOME/luals"
+          echo "$HOME/luals/bin" >> "$GITHUB_PATH"
+      - name: Check
+        run: |
+          VIMRUNTIME="$(nvim --headless -u NONE -c 'echo $VIMRUNTIME' -c q 2>&1)"
+          export VIMRUNTIME
+          lua-language-server --check . --checklevel=Warning
+
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        # v0.10.0 verifies the declared supported floor. If mini.test fails
+        # on v0.10.0, this entry must fall back (drop it and raise the README
+        # minimum) rather than be left red.
+        neovim: [v0.10.0, stable, nightly]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: ${{ matrix.neovim }}
+      - run: make test
+
+  extras:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: rhysd/action-setup-vim@v1
+        with:
+          neovim: true
+          version: stable
+      - run: make extras-check
